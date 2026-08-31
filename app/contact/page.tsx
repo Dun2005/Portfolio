@@ -1,7 +1,7 @@
 import { site } from "@/lib/site";
 import { PageHeader } from "@/components/page-header";
 import { Reveal } from "@/components/reveal";
-import { GitHub, LinkedIn, Mail, Phone, XSocial } from "@/components/icons";
+import { GitHub, LinkedIn, Mail, XSocial } from "@/components/icons";
 
 const channels = [
   {

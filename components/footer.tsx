@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { site } from "@/lib/site";
 
 export function Footer() {
@@ -8,13 +7,6 @@ export function Footer() {
         <span>
           © {new Date().getFullYear()} {site.name}
         </span>
-        <span aria-hidden="true">·</span>
-        <Link
-          href="/privacy"
-          className="underline-offset-4 transition-colors hover:text-foreground hover:underline"
-        >
-          Privacy
-        </Link>
       </div>
     </footer>
   );
