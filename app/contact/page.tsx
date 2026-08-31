@@ -1,7 +1,7 @@
 import { site } from "@/lib/site";
 import { PageHeader } from "@/components/page-header";
 import { Reveal } from "@/components/reveal";
-import { GitHub, LinkedIn, Mail, XSocial } from "@/components/icons";
+import { GitHub, LinkedIn, Mail, Phone, XSocial } from "@/components/icons";
 
 const channels = [
   {
@@ -18,7 +18,7 @@ const channels = [
   },
   {
     label: "LinkedIn",
-    value: site.linkedin.replace("https://www.linkedin.com/in/", "@"),
+    value: "@David Huynh",
     href: site.linkedin,
     icon: LinkedIn,
   },
@@ -28,7 +28,7 @@ const channels = [
     href: site.twitter,
     icon: XSocial,
   },
-];
+].filter((channel) => channel.href && channel.href.length > 0);
 
 export default function ContactPage() {
   return (
