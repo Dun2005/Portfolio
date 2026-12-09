@@ -12,7 +12,12 @@ export default function Home() {
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden opacity-35 dark:opacity-25 motion-reduce:hidden forced-colors:hidden">
           <Antigravity
             colors={["#75808b", "#88919a", "#9da5ad"]}
-            count={260}
+            count={780}
+            magnetRadius={9.5}
+            ringRadius={2.3}
+            fieldStrength={18}
+            waveAmplitude={0.6}
+            depthFactor={0.25}
             ambient={0.16}
             particleSize={1.3}
             clickBurst={false}
