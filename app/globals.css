@@ -136,3 +136,25 @@ body {
 .tool-button {
   @apply inline-flex min-h-10 items-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary;
 }
+
+@media (hover: hover) and (pointer: fine) {
+  body {
+    cursor: url("./cursor.png") 2 1, auto;
+  }
+
+  a[href],
+  button:enabled {
+    cursor: pointer;
+  }
+
+  :is(input:not([type]), input[type="text"], input[type="number"], textarea):enabled,
+  [contenteditable="true"] {
+    cursor: text;
+  }
+
+  @media (forced-colors: active) {
+    body {
+      cursor: auto;
+    }
+  }
+}
