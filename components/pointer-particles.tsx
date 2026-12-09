@@ -2,11 +2,63 @@
 
 import { useEffect, useRef } from "react";
 
-const spacing = 23;
-const lifetime = 620;
-const colors = ["#6d77e7", "#577bd2", "#976bc6", "#60839f"];
+const spacing = 7;
+const touchDuration = 650;
+const palettes = {
+  light: ["#4e69e3", "#8661c9", "#ce617a", "#cf8d50"],
+  dark: ["#718df7", "#6381dc", "#927bdf", "#a49ae7"],
+};
 
-type WakePoint = { x: number; y: number; time: number; tap: boolean };
+type Point = { x: number; y: number };
+
+function drawRing(
+  context: CanvasRenderingContext2D,
+  center: Point,
+  radius: number,
+  opacity: number,
+  time: number,
+  colors: string[],
+) {
+  const band = radius * 0.32;
+  const extent = radius + band * 2 + 12;
+  const startX = Math.floor((center.x - extent) / spacing);
+  const endX = Math.ceil((center.x + extent) / spacing);
+  const startY = Math.floor((center.y - extent) / spacing);
+  const endY = Math.ceil((center.y + extent) / spacing);
+
+  for (let row = startY; row <= endY; row += 1) {
+    for (let column = startX; column <= endX; column += 1) {
+      const seed = ((column * 73) ^ (row * 151) ^ (column * row * 31)) & 255;
+      const x = column * spacing + (seed % 7);
+      const y = row * spacing + ((seed >> 3) % 7);
+      const dx = x - center.x;
+      const dy = y - center.y;
+      const distance = Math.hypot(dx, dy);
+      if (distance < radius - band * 2 || distance > radius + band * 2) continue;
+
+      const angle = Math.atan2(dy, dx);
+      const contour = radius + Math.sin(angle * 3 + time * 1.8) * 6
+        + Math.cos(angle * 5 - time * 1.1) * 4;
+      const strength = Math.max(0, 1 - Math.abs(distance - contour) / band);
+      if (strength === 0) continue;
+
+      const drift = strength * (3 + (seed % 5));
+      const dotX = x + Math.cos(angle) * drift;
+      const dotY = y + Math.sin(angle) * drift;
+      const direction = angle + Math.sin(seed * 2 + time * 1.5) * 0.8;
+      const length = 0.6 + strength * (1 + (seed % 5) / 2);
+      const hue = (Math.sin(x * 0.012 + y * 0.009 + time * 0.7) + 1) / 2;
+
+      context.globalAlpha = opacity * strength * (0.35 + (seed % 7) / 12);
+      context.strokeStyle = colors[Math.floor(hue * (colors.length - 1) + (seed % 3) / 3)];
+      context.lineWidth = 0.8 + strength * 0.9;
+      context.beginPath();
+      context.moveTo(dotX, dotY);
+      context.lineTo(dotX + Math.cos(direction) * length, dotY + Math.sin(direction) * length);
+      context.stroke();
+    }
+  }
+}
 
 export function PointerParticles() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -17,14 +69,17 @@ export function PointerParticles() {
     const context = canvas?.getContext("2d");
     if (!canvas || !hero || !context) return;
 
-    const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active)");
-    let points: WakePoint[] = [];
-    let animation = 0;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active)");
+    let target: Point | undefined;
+    let center: Point | undefined;
+    let touchStartedAt: number | undefined;
+    let opacity = 0;
+    let frame = 0;
+    let lastFrame = 0;
     let width = 0;
     let height = 0;
 
-    function resize() {
-      if (!canvas || !hero || !context) return;
+    const resize = () => {
       width = hero.clientWidth;
       height = hero.clientHeight;
       const scale = Math.min(window.devicePixelRatio || 1, 2);
@@ -32,102 +87,92 @@ export function PointerParticles() {
       canvas.height = Math.round(height * scale);
       context.scale(scale, scale);
       context.lineCap = "round";
-    }
+    };
 
-    function draw(now: number) {
-      if (!context) return;
-      animation = 0;
+    const draw = (now: number) => {
+      frame = 0;
       context.clearRect(0, 0, width, height);
-      points = points.filter(({ time }) => now - time < lifetime);
-      if (!points.length || motionPreference.matches) return;
+      if (reducedMotion.matches || !center) return;
 
-      for (let y = spacing / 2, row = 0; y < height; y += spacing, row += 1) {
-        for (let x = spacing / 2, column = 0; x < width; x += spacing, column += 1) {
-          const seed = ((column * 29 + row * 67) ^ (column * row * 13)) & 255;
-          const dotX = x + (seed % 9) - 4;
-          const dotY = y + ((seed >> 4) % 9) - 4;
-          let strength = 0;
-          let angle = 0;
+      const elapsed = lastFrame ? Math.min(now - lastFrame, 40) : 16;
+      lastFrame = now;
+      const tapProgress = touchStartedAt === undefined ? 0 : (now - touchStartedAt) / touchDuration;
+      if (tapProgress >= 1) target = undefined;
 
-          for (const { x, y, time, tap } of points) {
-            const age = Math.max(0, (now - time) / lifetime);
-            const radius = tap ? 65 + age * 105 : 116;
-            const dx = dotX - x;
-            const dy = dotY - y;
-            const distance = dx * dx + dy * dy;
-            if (distance >= radius * radius) continue;
-
-            const influence = (1 - Math.sqrt(distance) / radius) * (1 - age) ** 1.7;
-            if (influence > strength) {
-              strength = influence;
-              angle = Math.atan2(dy, dx);
-            }
-          }
-
-          if (strength < 0.025) continue;
-          const directionX = Math.cos(angle);
-          const directionY = Math.sin(angle);
-          const offset = strength * 20;
-          const startX = dotX + directionX * offset;
-          const startY = dotY + directionY * offset;
-          const length = 2 + strength * 9;
-          context.strokeStyle = colors[seed % colors.length];
-          context.globalAlpha = Math.min(0.85, strength * 1.25);
-          context.lineWidth = 1.25 + strength;
-          context.beginPath();
-          context.moveTo(startX, startY);
-          context.lineTo(startX + directionX * length, startY + directionY * length);
-          context.stroke();
-        }
+      const show = target ? 1 - tapProgress : 0;
+      opacity += (show - opacity) * (1 - Math.exp(-elapsed / 80));
+      if (!target && opacity < 0.01) {
+        center = undefined;
+        touchStartedAt = undefined;
+        lastFrame = 0;
+        return;
       }
 
-      animation = window.requestAnimationFrame(draw);
-    }
+      if (target) {
+        const follow = 1 - Math.exp(-elapsed / 91);
+        center.x += (target.x - center.x) * follow;
+        center.y += (target.y - center.y) * follow;
+      }
 
-    function addPoint(event: PointerEvent, tap: boolean) {
-      if (!hero || motionPreference.matches) return;
-      if (event.target instanceof Element && event.target.closest("a, button")) return;
+      const size = Math.min(93, Math.max(48, width * 0.135));
+      const radius = touchStartedAt === undefined ? size : size * (0.52 + Math.min(tapProgress, 1) * 0.8);
+      const colors = document.documentElement.classList.contains("dark") ? palettes.dark : palettes.light;
+      drawRing(context, center, radius, opacity, now / 1000, colors);
+      frame = window.requestAnimationFrame(draw);
+    };
+
+    const moveTo = (event: PointerEvent, tap: boolean) => {
+      if (reducedMotion.matches) return;
+      if (event.target instanceof Element && event.target.closest("a, button")) {
+        target = undefined;
+        return;
+      }
 
       const bounds = hero.getBoundingClientRect();
-      const x = event.clientX - bounds.left;
-      const y = event.clientY - bounds.top;
-      if (x < 0 || x >= width || y < 0 || y >= height) return;
+      const point = { x: event.clientX - bounds.left, y: event.clientY - bounds.top };
+      target = point;
+      if (!center || tap) center = { ...point };
+      touchStartedAt = tap ? performance.now() : undefined;
+      if (!frame) frame = window.requestAnimationFrame(draw);
+    };
 
-      const previous = points.at(-1);
-      if (!tap && previous && Math.hypot(previous.x - x, previous.y - y) < 12) return;
-      points = [...points.slice(-13), { x, y, time: performance.now(), tap }];
-      if (!animation) animation = window.requestAnimationFrame(draw);
-    }
-
-    function trackPointer(event: PointerEvent) {
-      if (event.pointerType === "mouse" || event.pointerType === "pen") addPoint(event, false);
-    }
-
-    function tapBackground(event: PointerEvent) {
-      if (event.pointerType === "touch") addPoint(event, true);
-    }
-
-    function clear() {
-      if (!context) return;
-      window.cancelAnimationFrame(animation);
-      animation = 0;
-      points = [];
+    const trackPointer = (event: PointerEvent) => {
+      if (event.pointerType === "mouse" || event.pointerType === "pen") moveTo(event, false);
+    };
+    const tapBackground = (event: PointerEvent) => {
+      if (event.pointerType === "touch") moveTo(event, true);
+    };
+    const leave = (event: PointerEvent) => {
+      if (event.pointerType !== "touch") target = undefined;
+    };
+    const reset = () => {
+      window.cancelAnimationFrame(frame);
+      frame = 0;
+      lastFrame = 0;
+      target = undefined;
+      center = undefined;
+      touchStartedAt = undefined;
+      opacity = 0;
       context.clearRect(0, 0, width, height);
-    }
+    };
 
     const observer = new ResizeObserver(resize);
     resize();
     observer.observe(hero);
     hero.addEventListener("pointermove", trackPointer, { passive: true });
     hero.addEventListener("pointerup", tapBackground, { passive: true });
-    motionPreference.addEventListener("change", clear);
+    hero.addEventListener("pointerleave", leave);
+    window.addEventListener("blur", reset);
+    reducedMotion.addEventListener("change", reset);
 
     return () => {
-      clear();
+      reset();
       observer.disconnect();
       hero.removeEventListener("pointermove", trackPointer);
       hero.removeEventListener("pointerup", tapBackground);
-      motionPreference.removeEventListener("change", clear);
+      hero.removeEventListener("pointerleave", leave);
+      window.removeEventListener("blur", reset);
+      reducedMotion.removeEventListener("change", reset);
     };
   }, []);
 
