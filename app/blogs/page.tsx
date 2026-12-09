@@ -1,35 +1,31 @@
-import { blogPosts } from "@/lib/site";
+import Link from "next/link";
+import type { Metadata } from "next";
+import { blogPosts } from "@/lib/blog";
 import { PageHeader } from "@/components/page-header";
-import { Reveal } from "@/components/reveal";
+
+export const metadata: Metadata = {
+  title: "Blogs",
+  description: "Short reads on software engineering, DevOps, and technology.",
+};
 
 export default function BlogsPage() {
   return (
     <div className="container py-8">
-      <PageHeader
-        title="Blogs"
-        subtitle="Thoughts on software, career, and the craft of building."
-      />
+      <PageHeader title="Blogs" subtitle={metadata.description ?? undefined} />
 
-      <div className="grid gap-4">
-        {blogPosts.map((post, i) => (
-          <Reveal key={post.title} delay={i * 80}>
-            <article className="group rounded-lg border bg-card p-6 transition-all duration-300 hover:-translate-y-1 hover:border-ring hover:shadow-lg">
-              <div className="flex items-baseline justify-between gap-4">
-                <h2 className="text-lg font-semibold tracking-tight transition-colors group-hover:text-foreground">
-                  {post.title}
-                </h2>
-                <span className="shrink-0 font-mono text-xs text-muted-foreground">
-                  {post.date}
-                </span>
-              </div>
-              <p className="mt-2 text-sm text-muted-foreground">
-                {post.description}
-              </p>
-              <p className="mt-3 font-mono text-xs text-muted-foreground/70">
-                {post.readingTime}
-              </p>
-            </article>
-          </Reveal>
+      <div className="grid max-w-3xl gap-4">
+        {blogPosts.map((post) => (
+          <article key={post.slug} className="rounded-lg border bg-card p-5 sm:p-6">
+            <time dateTime={post.date} className="font-mono text-xs text-muted-foreground">
+              {post.date}
+            </time>
+            <h2 className="mt-2 text-lg font-semibold tracking-tight">
+              <Link href={`/blogs/${post.slug}`} className="hover:underline underline-offset-4">
+                {post.title}
+              </Link>
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{post.description}</p>
+          </article>
         ))}
       </div>
     </div>

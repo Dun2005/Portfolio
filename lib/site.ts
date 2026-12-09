@@ -21,6 +21,7 @@ export type Project = {
   github?: string;
   demo?: string;
   featured?: boolean;
+  status?: "In development";
 };
 
 export type Experience = {
@@ -38,20 +39,22 @@ export type App = {
   link?: string;
 };
 
-export type BlogPost = {
-  title: string;
-  description: string;
-  date: string;
-  readingTime: string;
-};
-
 export const projects: Project[] = [
+  {
+    name: "Operating System Simulation",
+    description:
+      "A simplified OS kernel simulator featuring process scheduling, paging-based virtual memory, and system call management, with CPU scheduling (MLQ, RR), syscall handling, and memory swapping.",
+    tech: ["C", "POSIX Threads", "Linux", "Virtual Memory"],
+    github: "https://github.com/Dun2005/Simple-OS",
+    featured: true,
+  },
   {
     name: "Signature & Stamp Verification",
     description:
       "An automated computer vision pipeline to detect and verify signatures and official stamps on legal documents, using YOLOv8 for localization and Siamese networks with metric learning for authenticity verification.",
     tech: ["Python", "PyTorch", "YOLOv8", "OpenCV"],
     github: "https://github.com/kentdoan/signature-stamp-verification",
+    demo: "https://colab.research.google.com/drive/18Xu2fWtQmGhu76YEPYfkJNd2Srl3dudB?usp=sharing",
     featured: true,
   },
   {
@@ -60,15 +63,7 @@ export const projects: Project[] = [
       "A web-based system for managing health center operations — patient registration, appointment scheduling, and medical record tracking. Built with a Node.js + MySQL backend and a ReactJS + Bootstrap frontend.",
     tech: ["Node.js", "React", "MySQL", "Bootstrap"],
     github: "https://github.com/Dun2005/health-center-web",
-    featured: true,
-  },
-  {
-    name: "Operating System Simulation",
-    description:
-      "A simplified OS kernel simulator featuring process scheduling, paging-based virtual memory, and system call management, with CPU scheduling (MLQ, RR), syscall handling, and memory swapping.",
-    tech: ["C", "POSIX Threads", "Linux", "Virtual Memory"],
-    github: "https://github.com/Dun2005/Simple-OS",
-    featured: true,
+    status: "In development",
   },
   {
     name: "LLMs from Scratch",
@@ -140,8 +135,6 @@ export const apps: App[] = [
     link: "https://github.com/Dun2005/Tic-Tac-Toe",
   },
 ];
-
-export const blogPosts: BlogPost[] = [];
 
 export const navLinks = [
   { href: "/", label: "Home" },
