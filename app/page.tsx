@@ -1,5 +1,4 @@
 import Link from "next/link";
-import Antigravity from "@/components/react-bits/Antigravity";
 import { projects, site } from "@/lib/site";
 import { ProjectCard } from "@/components/project-card";
 import { Reveal } from "@/components/reveal";
@@ -8,23 +7,7 @@ import { GitHub, LinkedIn, Mail, MapPin } from "@/components/icons";
 export default function Home() {
   return (
     <>
-      <div className="container relative isolate flex min-h-[65svh] flex-col items-center justify-center py-16">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden opacity-35 dark:opacity-25 motion-reduce:hidden forced-colors:hidden">
-          <Antigravity
-            colors={["#75808b", "#88919a", "#9da5ad"]}
-            count={780}
-            magnetRadius={9.5}
-            ringRadius={2.3}
-            fieldStrength={18}
-            waveAmplitude={0.6}
-            depthFactor={0.25}
-            ambient={0.16}
-            particleSize={1.3}
-            clickBurst={false}
-            intro={false}
-            maxDevicePixelRatio={1.5}
-          />
-        </div>
+      <div className="container flex min-h-[65svh] flex-col items-center justify-center py-16">
         <div className="flex flex-col items-center justify-center text-center">
           <Reveal variant="blur" duration={800}>
             <h1 className="bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text px-4 pb-2 text-4xl font-bold tracking-tighter text-transparent sm:text-5xl md:text-6xl lg:text-7xl 2xl:text-8xl">
