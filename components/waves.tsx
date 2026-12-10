@@ -1,6 +1,6 @@
 export function Waves() {
   return (
-    <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+    <div className="site-waves pointer-events-none fixed inset-0 -z-10 overflow-hidden">
       <svg
         className="absolute bottom-0 h-32 w-full sm:h-48 md:h-64 lg:h-80 2xl:h-96"
         viewBox="0 0 1440 320"

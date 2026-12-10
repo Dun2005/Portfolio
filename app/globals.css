@@ -72,6 +72,18 @@ body {
   font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
 }
 
+body:has(.home-hero) {
+  min-height: 100dvh;
+}
+
+#main-content:has(> .home-hero) {
+  display: flex;
+}
+
+body:has(.home-hero) .site-waves {
+  display: none;
+}
+
 ::selection {
   background: var(--foreground);
   color: var(--background);
@@ -138,28 +150,18 @@ body {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  body {
-    --portfolio-cursor: url("./cursor.png") 2 1;
-    cursor: var(--portfolio-cursor), auto;
-  }
-
-  .dark body {
-    --portfolio-cursor: url("./cursor-white.png") 2 1;
-  }
-
-  a[href],
-  button:enabled {
-    cursor: pointer;
-  }
-
-  :is(input:not([type]), input[type="text"], input[type="number"], textarea):enabled,
-  [contenteditable="true"] {
-    cursor: text;
-  }
-
-  @media (forced-colors: active) {
+  @media not (forced-colors: active) {
     body {
-      cursor: auto;
+      --portfolio-cursor: url("./cursor.png") 2 1;
+      cursor: var(--portfolio-cursor), auto;
+    }
+
+    .dark body {
+      --portfolio-cursor: url("./cursor-white.png") 2 1;
+    }
+
+    body * {
+      cursor: inherit;
     }
   }
 }

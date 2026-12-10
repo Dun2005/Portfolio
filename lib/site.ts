@@ -20,7 +20,6 @@ export type Project = {
   tech: string[];
   github?: string;
   demo?: string;
-  featured?: boolean;
   status?: "In development";
 };
 
@@ -46,7 +45,6 @@ export const projects: Project[] = [
       "A simplified OS kernel simulator featuring process scheduling, paging-based virtual memory, and system call management, with CPU scheduling (MLQ, RR), syscall handling, and memory swapping.",
     tech: ["C", "POSIX Threads", "Linux", "Virtual Memory"],
     github: "https://github.com/Dun2005/Simple-OS",
-    featured: true,
   },
   {
     name: "Signature & Stamp Verification",
@@ -55,7 +53,6 @@ export const projects: Project[] = [
     tech: ["Python", "PyTorch", "YOLOv8", "OpenCV"],
     github: "https://github.com/kentdoan/signature-stamp-verification",
     demo: "https://colab.research.google.com/drive/18Xu2fWtQmGhu76YEPYfkJNd2Srl3dudB?usp=sharing",
-    featured: true,
   },
   {
     name: "Health Center Web",
