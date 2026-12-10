@@ -72,11 +72,6 @@ body {
   font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
 }
 
-.home-hero {
-  position: relative;
-  isolation: isolate;
-}
-
 body:has(.home-hero) {
   min-height: 100dvh;
 }
@@ -87,10 +82,6 @@ body:has(.home-hero) {
 
 body:has(.home-hero) .site-waves {
   display: none;
-}
-
-.evervault-spotlight {
-  mask-image: radial-gradient(ellipse min(245px, 46vw) 150px at center, #0001 30%, #000 100%);
 }
 
 ::selection {
