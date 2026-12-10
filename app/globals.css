@@ -73,69 +73,57 @@ body {
 }
 
 .home-hero {
-  --hero-blue-glow: #5477d431;
-  --hero-violet-glow: #9871cd2b;
-  --hero-grid-line: #465ba019;
-  --hero-spotlight-line: #413bbb42;
+  --hero-spotlight-line: #413bbb4d;
   position: relative;
   isolation: isolate;
 }
 
 .dark .home-hero {
-  --hero-blue-glow: #3256a84d;
-  --hero-violet-glow: #57378a3d;
-  --hero-grid-line: #b6c5ff13;
-  --hero-spotlight-line: #a8bcff4d;
+  --hero-spotlight-line: #a8bcff5c;
 }
 
-.home-hero::before,
-.home-hero::after,
-.hero-grid-spotlight {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-}
-
-.home-hero::before {
-  background:
-    radial-gradient(ellipse 55% 60% at 34% 39%, var(--hero-blue-glow), transparent 76%),
-    radial-gradient(ellipse 52% 58% at 68% 54%, var(--hero-violet-glow), transparent 80%);
-}
-
-.home-hero::after,
-.hero-grid-spotlight {
-  background-image:
-    linear-gradient(to right, var(--grid-line, var(--hero-grid-line)) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--grid-line, var(--hero-grid-line)) 1px, transparent 1px);
-  background-size: 44px 44px;
-}
-
-.home-hero::after {
-  mask-image: radial-gradient(ellipse 70% 62% at 50% 42%, #000 5%, transparent 77%);
-}
-
+body:has(.home-hero) .site-waves,
 .hero-grid-spotlight {
   display: none;
 }
 
 @media (any-hover: hover) and (any-pointer: fine) and (prefers-reduced-motion: no-preference) {
   .hero-grid-spotlight {
-    --grid-line: var(--hero-spotlight-line);
     display: block;
-    opacity: 0;
-    mask-image: radial-gradient(
-      circle 160px at var(--spotlight-x, 50%) var(--spotlight-y, 50%),
-      #000 0%,
-      #000b 32%,
-      transparent 100%
-    );
-    transition: opacity 180ms ease;
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
   }
 
-  .hero-grid-spotlight[data-visible] {
+  .hero-grid-spotlight__light {
+    --spotlight-radius: 180px;
+    --spotlight-x: 0px;
+    --spotlight-y: 0px;
+    position: absolute;
+    width: calc(2 * var(--spotlight-radius));
+    height: calc(2 * var(--spotlight-radius));
+    opacity: 0;
+    background-image:
+      linear-gradient(to right, var(--hero-spotlight-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--hero-spotlight-line) 1px, transparent 1px);
+    background-size: 44px 44px;
+    background-position:
+      calc(var(--spotlight-radius) - var(--spotlight-x))
+      calc(var(--spotlight-radius) - var(--spotlight-y));
+    mask-image: radial-gradient(closest-side, #000, #0009 42%, #0002 78%, transparent);
+    transform: translate3d(
+      calc(var(--spotlight-x) - var(--spotlight-radius)),
+      calc(var(--spotlight-y) - var(--spotlight-radius)),
+      0
+    );
+    transition: opacity 240ms ease-out;
+  }
+
+  .hero-grid-spotlight__light[data-visible] {
     opacity: 1;
+    transition-duration: 140ms;
   }
 }
 
