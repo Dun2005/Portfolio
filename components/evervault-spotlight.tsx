@@ -2,7 +2,16 @@
 
 import { useEffect, useRef } from "react";
 
-export function HeroGridSpotlight() {
+const alphabet = "0123456789ABCDEF";
+let seed = 1729;
+const texture = Array.from({ length: 34 }, () =>
+  Array.from({ length: 60 }, () => {
+    seed = (seed * 16807) % 2147483647;
+    return alphabet[seed % alphabet.length];
+  }).join(""),
+).join("\n");
+
+export function EvervaultSpotlight() {
   const spotlightRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -10,15 +19,14 @@ export function HeroGridSpotlight() {
     const hero = spotlight?.closest<HTMLElement>(".home-hero");
     if (!spotlight || !hero) return;
 
-    const canHover = window.matchMedia(
-      "(any-hover: hover) and (any-pointer: fine) and (prefers-reduced-motion: no-preference)",
-    );
+    const motion = window.matchMedia("(prefers-reduced-motion: no-preference)");
     let targetX = 0;
     let targetY = 0;
     let x = 0;
     let y = 0;
     let frame = 0;
     let previousTime = 0;
+    let touchTimeout = 0;
 
     function draw(time: number) {
       if (!spotlight) return;
@@ -42,8 +50,8 @@ export function HeroGridSpotlight() {
       spotlight.style.setProperty("--spotlight-y", `${y}px`);
     }
 
-    function move(event: PointerEvent) {
-      if (!hero || event.pointerType === "touch" || !canHover.matches) return;
+    function locate(event: PointerEvent) {
+      if (!hero || !motion.matches) return;
 
       const bounds = hero.getBoundingClientRect();
       targetX = event.clientX - bounds.left;
@@ -51,32 +59,54 @@ export function HeroGridSpotlight() {
       if (!frame) frame = window.requestAnimationFrame(draw);
     }
 
+    function move(event: PointerEvent) {
+      if (event.pointerType !== "touch") locate(event);
+    }
+
+    function tap(event: PointerEvent) {
+      if (event.pointerType !== "touch" || !motion.matches) return;
+      if (event.target instanceof Element && event.target.closest("a, button")) return;
+
+      hide();
+      locate(event);
+      touchTimeout = window.setTimeout(hide, 650);
+    }
+
+    function leave(event: PointerEvent) {
+      if (event.pointerType !== "touch") hide();
+    }
+
     function hide() {
       if (spotlight) delete spotlight.dataset.visible;
       window.cancelAnimationFrame(frame);
+      window.clearTimeout(touchTimeout);
       frame = 0;
       previousTime = 0;
     }
 
     hero.addEventListener("pointerenter", move);
     hero.addEventListener("pointermove", move, { passive: true });
-    hero.addEventListener("pointerleave", hide);
+    hero.addEventListener("pointerleave", leave);
+    hero.addEventListener("pointerup", tap, { passive: true });
     hero.addEventListener("pointercancel", hide);
-    canHover.addEventListener("change", hide);
+    motion.addEventListener("change", hide);
 
     return () => {
       hide();
       hero.removeEventListener("pointerenter", move);
       hero.removeEventListener("pointermove", move);
-      hero.removeEventListener("pointerleave", hide);
+      hero.removeEventListener("pointerleave", leave);
+      hero.removeEventListener("pointerup", tap);
       hero.removeEventListener("pointercancel", hide);
-      canHover.removeEventListener("change", hide);
+      motion.removeEventListener("change", hide);
     };
   }, []);
 
   return (
-    <div className="hero-grid-spotlight" aria-hidden="true">
-      <div ref={spotlightRef} className="hero-grid-spotlight__light" />
+    <div className="evervault-spotlight" aria-hidden="true">
+      <div ref={spotlightRef} className="evervault-spotlight__light">
+        <div className="evervault-spotlight__texture">{texture}</div>
+      </div>
     </div>
   );
 }

@@ -73,7 +73,9 @@ body {
 }
 
 .home-hero {
-  --hero-spotlight-line: #413bbb4d;
+  --evervault-ink: #36477273;
+  --evervault-blue: #789aeb45;
+  --evervault-violet: #a48be53d;
   position: relative;
   isolation: isolate;
 }
@@ -87,16 +89,18 @@ body:has(.home-hero) {
 }
 
 .dark .home-hero {
-  --hero-spotlight-line: #a8bcff5c;
+  --evervault-ink: #c7d8ff70;
+  --evervault-blue: #4269c964;
+  --evervault-violet: #754ca852;
 }
 
 body:has(.home-hero) .site-waves,
-.hero-grid-spotlight {
+.evervault-spotlight {
   display: none;
 }
 
-@media (any-hover: hover) and (any-pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .hero-grid-spotlight {
+@media (prefers-reduced-motion: no-preference) {
+  .evervault-spotlight {
     display: block;
     position: absolute;
     inset: 0;
@@ -105,7 +109,7 @@ body:has(.home-hero) .site-waves,
     pointer-events: none;
   }
 
-  .hero-grid-spotlight__light {
+  .evervault-spotlight__light {
     --spotlight-radius: 180px;
     --spotlight-x: 0px;
     --spotlight-y: 0px;
@@ -113,13 +117,8 @@ body:has(.home-hero) .site-waves,
     width: calc(2 * var(--spotlight-radius));
     height: calc(2 * var(--spotlight-radius));
     opacity: 0;
-    background-image:
-      linear-gradient(to right, var(--hero-spotlight-line) 1px, transparent 1px),
-      linear-gradient(to bottom, var(--hero-spotlight-line) 1px, transparent 1px);
-    background-size: 44px 44px;
-    background-position:
-      calc(var(--spotlight-radius) - var(--spotlight-x))
-      calc(var(--spotlight-radius) - var(--spotlight-y));
+    overflow: hidden;
+    background: linear-gradient(135deg, var(--evervault-blue), var(--evervault-violet));
     mask-image: radial-gradient(closest-side, #000, #0009 42%, #0002 78%, transparent);
     transform: translate3d(
       calc(var(--spotlight-x) - var(--spotlight-radius)),
@@ -129,7 +128,17 @@ body:has(.home-hero) .site-waves,
     transition: opacity 240ms ease-out;
   }
 
-  .hero-grid-spotlight__light[data-visible] {
+  .evervault-spotlight__texture {
+    color: var(--evervault-ink);
+    font-family: var(--font-geist-mono), ui-monospace, monospace;
+    font-size: 11px;
+    line-height: 14px;
+    letter-spacing: 0.08em;
+    white-space: pre;
+    user-select: none;
+  }
+
+  .evervault-spotlight__light[data-visible] {
     opacity: 1;
     transition-duration: 140ms;
   }

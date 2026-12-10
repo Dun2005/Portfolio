@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { HeroGridSpotlight } from "@/components/hero-grid-spotlight";
+import { EvervaultSpotlight } from "@/components/evervault-spotlight";
 import { site } from "@/lib/site";
 import { Reveal } from "@/components/reveal";
 import { GitHub, LinkedIn, Mail, MapPin } from "@/components/icons";
@@ -7,7 +7,7 @@ import { GitHub, LinkedIn, Mail, MapPin } from "@/components/icons";
 export default function Home() {
   return (
     <div className="home-hero container flex flex-col items-center justify-center py-8 sm:py-12">
-      <HeroGridSpotlight />
+      <EvervaultSpotlight />
       <div className="flex flex-col items-center justify-center text-center">
         <Reveal variant="blur" duration={800}>
           <h1 className="bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text px-4 pb-2 text-4xl font-bold tracking-tighter text-transparent sm:text-5xl md:text-6xl lg:text-7xl 2xl:text-8xl">
