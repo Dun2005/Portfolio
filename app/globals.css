@@ -72,13 +72,22 @@ body {
   font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
 }
 
-.dark .home-hero {
+.home-hero {
+  --hero-blue-glow: #5477d431;
+  --hero-violet-glow: #9871cd2b;
+  --hero-grid-line: #465ba019;
   position: relative;
   isolation: isolate;
 }
 
-.dark .home-hero::before,
-.dark .home-hero::after {
+.dark .home-hero {
+  --hero-blue-glow: #3256a84d;
+  --hero-violet-glow: #57378a3d;
+  --hero-grid-line: #b6c5ff13;
+}
+
+.home-hero::before,
+.home-hero::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -86,16 +95,16 @@ body {
   pointer-events: none;
 }
 
-.dark .home-hero::before {
+.home-hero::before {
   background:
-    radial-gradient(ellipse 55% 60% at 34% 39%, #3256a84d, transparent 76%),
-    radial-gradient(ellipse 52% 58% at 68% 54%, #57378a3d, transparent 80%);
+    radial-gradient(ellipse 55% 60% at 34% 39%, var(--hero-blue-glow), transparent 76%),
+    radial-gradient(ellipse 52% 58% at 68% 54%, var(--hero-violet-glow), transparent 80%);
 }
 
-.dark .home-hero::after {
+.home-hero::after {
   background-image:
-    linear-gradient(to right, #b6c5ff13 1px, transparent 1px),
-    linear-gradient(to bottom, #b6c5ff13 1px, transparent 1px);
+    linear-gradient(to right, var(--hero-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--hero-grid-line) 1px, transparent 1px);
   background-size: 44px 44px;
   mask-image: radial-gradient(ellipse 70% 62% at 50% 42%, #000 5%, transparent 77%);
 }
