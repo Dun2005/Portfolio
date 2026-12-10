@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useMotionValue } from "motion/react";
+import { motion, useMotionTemplate, useMotionValue } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 
 const characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
@@ -17,31 +17,40 @@ export function EvervaultSpotlight() {
   const fieldRef = useRef<HTMLDivElement>(null);
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
+  const mask = useMotionTemplate`radial-gradient(circle min(165px, 31vw) at ${mouseX}px ${mouseY}px, #000, transparent)`;
   const [randomString, setRandomString] = useState("");
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    const hero = fieldRef.current?.parentElement;
-    if (!hero) return;
+    const field = fieldRef.current;
+    const hero = field?.parentElement;
+    if (!field || !hero) return;
 
     const motionPreference = window.matchMedia("(prefers-reduced-motion: no-preference)");
     let touchTimeout = 0;
     let lastTextureTime = -Infinity;
 
-    const locate = (event: PointerEvent) => {
-      const { left, top } = hero.getBoundingClientRect();
-      mouseX.set(event.clientX - left);
-      mouseY.set(event.clientY - top);
-      const now = performance.now();
-      if (now - lastTextureTime >= 35) {
-        setRandomString(generateRandomString(3200));
-        lastTextureTime = now;
-      }
-      setVisible(true);
-    };
     const hide = () => {
       window.clearTimeout(touchTimeout);
       setVisible(false);
+    };
+    const locate = (event: PointerEvent) => {
+      const bounds = field.getBoundingClientRect();
+      const x = event.clientX - bounds.left;
+      const y = event.clientY - bounds.top;
+      if (x < 0 || x >= bounds.width || y < 0 || y >= bounds.height) {
+        hide();
+        return;
+      }
+
+      mouseX.set(x);
+      mouseY.set(y);
+      const now = performance.now();
+      if (now - lastTextureTime >= 35) {
+        setRandomString(generateRandomString(4000));
+        lastTextureTime = now;
+      }
+      setVisible(true);
     };
     const move = (event: PointerEvent) => {
       if (event.pointerType === "touch" || !motionPreference.matches) return;
@@ -80,13 +89,13 @@ export function EvervaultSpotlight() {
   return (
     <div
       ref={fieldRef}
-      className="evervault-spotlight group/evervault pointer-events-none absolute inset-0 -z-10 overflow-hidden motion-reduce:hidden"
+      className="evervault-spotlight group/evervault pointer-events-none absolute inset-0 -z-10 m-auto h-[min(100%,29rem)] w-[min(100%,52rem)] overflow-hidden rounded-3xl motion-reduce:hidden"
       data-visible={visible}
       aria-hidden="true"
     >
       <motion.div
-        className="evervault-spotlight__pattern absolute top-0 left-0 aspect-square w-[min(500px,85vw)] -translate-x-1/2 -translate-y-1/2 overflow-hidden opacity-0 transition-opacity duration-300 group-data-[visible=true]/evervault:opacity-100"
-        style={{ x: mouseX, y: mouseY }}
+        className="absolute inset-0 opacity-0 transition-opacity duration-300 group-data-[visible=true]/evervault:opacity-100"
+        style={{ maskImage: mask, WebkitMaskImage: mask }}
         data-evervault-pattern
       >
         <div className="absolute inset-0 bg-gradient-to-r from-green-500 to-blue-700 opacity-40 dark:opacity-65" />

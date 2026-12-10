@@ -89,8 +89,8 @@ body:has(.home-hero) .site-waves {
   display: none;
 }
 
-.evervault-spotlight__pattern {
-  mask-image: radial-gradient(closest-side, #000 10%, #000b 48%, transparent 100%);
+.evervault-spotlight {
+  mask-image: radial-gradient(ellipse min(245px, 46vw) 150px at center, #0001 30%, #000 100%);
 }
 
 ::selection {
