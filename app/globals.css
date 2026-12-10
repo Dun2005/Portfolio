@@ -78,6 +78,14 @@ body {
   isolation: isolate;
 }
 
+body:has(.home-hero) {
+  min-height: 100dvh;
+}
+
+#main-content:has(> .home-hero) {
+  display: flex;
+}
+
 .dark .home-hero {
   --hero-spotlight-line: #a8bcff5c;
 }
