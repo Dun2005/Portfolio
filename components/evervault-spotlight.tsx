@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useMotionTemplate, useMotionValue } from "motion/react";
+import { motion, useMotionValue } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 
 const characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
@@ -34,7 +34,7 @@ export function EvervaultSpotlight() {
       mouseY.set(event.clientY - top);
       const now = performance.now();
       if (now - lastTextureTime >= 35) {
-        setRandomString(generateRandomString(1500));
+        setRandomString(generateRandomString(3200));
         lastTextureTime = now;
       }
       setVisible(true);
@@ -77,11 +77,6 @@ export function EvervaultSpotlight() {
     };
   }, [mouseX, mouseY]);
 
-  // CardPattern from Aceternity's Evervault registry, adapted to the homepage
-  // background and the existing touch interaction.
-  const maskImage = useMotionTemplate`radial-gradient(250px at ${mouseX}px ${mouseY}px, white, transparent)`;
-  const style = { maskImage, WebkitMaskImage: maskImage };
-
   return (
     <div
       ref={fieldRef}
@@ -90,14 +85,12 @@ export function EvervaultSpotlight() {
       aria-hidden="true"
     >
       <motion.div
-        className="absolute inset-0 bg-gradient-to-r from-green-500 to-blue-700 opacity-0 backdrop-blur-xl transition-opacity duration-500 group-data-[visible=true]/evervault:opacity-100"
-        style={style}
-      />
-      <motion.div
-        className="absolute inset-0 opacity-0 mix-blend-overlay transition-opacity duration-500 group-data-[visible=true]/evervault:opacity-100"
-        style={style}
+        className="evervault-spotlight__pattern absolute top-0 left-0 aspect-square w-[min(500px,85vw)] -translate-x-1/2 -translate-y-1/2 overflow-hidden opacity-0 transition-opacity duration-300 group-data-[visible=true]/evervault:opacity-100"
+        style={{ x: mouseX, y: mouseY }}
+        data-evervault-pattern
       >
-        <p className="absolute inset-x-0 h-full whitespace-pre-wrap break-words font-mono text-xs font-bold text-white">
+        <div className="absolute inset-0 bg-gradient-to-r from-green-500 to-blue-700 opacity-40 dark:opacity-65" />
+        <p className="absolute inset-0 font-mono text-xs leading-4 font-bold break-all text-slate-800/65 dark:text-white/75 dark:mix-blend-overlay">
           {randomString}
         </p>
       </motion.div>

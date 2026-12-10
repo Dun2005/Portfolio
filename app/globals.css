@@ -89,6 +89,10 @@ body:has(.home-hero) .site-waves {
   display: none;
 }
 
+.evervault-spotlight__pattern {
+  mask-image: radial-gradient(closest-side, #000 10%, #000b 48%, transparent 100%);
+}
+
 ::selection {
   background: var(--foreground);
   color: var(--background);
