@@ -2,22 +2,26 @@
 
 import { useEffect, useRef } from "react";
 
-const alphabet = "0123456789ABCDEF";
-let seed = 1729;
-const texture = Array.from({ length: 34 }, () =>
-  Array.from({ length: 60 }, () => {
-    seed = (seed * 16807) % 2147483647;
-    return alphabet[seed % alphabet.length];
-  }).join(""),
-).join("\n");
+const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+const textureLength = 2400;
+const textureRefreshInterval = 80;
+
+function makeTexture() {
+  return Array.from(
+    { length: textureLength },
+    () => alphabet[Math.floor(Math.random() * alphabet.length)],
+  ).join("");
+}
 
 export function EvervaultSpotlight() {
   const spotlightRef = useRef<HTMLDivElement>(null);
+  const textureRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const spotlight = spotlightRef.current;
+    const texture = textureRef.current;
     const hero = spotlight?.closest<HTMLElement>(".home-hero");
-    if (!spotlight || !hero) return;
+    if (!spotlight || !texture || !hero) return;
 
     const motion = window.matchMedia("(prefers-reduced-motion: no-preference)");
     let targetX = 0;
@@ -27,6 +31,7 @@ export function EvervaultSpotlight() {
     let frame = 0;
     let previousTime = 0;
     let touchTimeout = 0;
+    let lastTextureTime = -Infinity;
 
     function draw(time: number) {
       if (!spotlight) return;
@@ -52,6 +57,12 @@ export function EvervaultSpotlight() {
 
     function locate(event: PointerEvent) {
       if (!hero || !motion.matches) return;
+
+      const now = performance.now();
+      if (texture && now - lastTextureTime >= textureRefreshInterval) {
+        texture.textContent = makeTexture();
+        lastTextureTime = now;
+      }
 
       const bounds = hero.getBoundingClientRect();
       targetX = event.clientX - bounds.left;
@@ -105,7 +116,7 @@ export function EvervaultSpotlight() {
   return (
     <div className="evervault-spotlight" aria-hidden="true">
       <div ref={spotlightRef} className="evervault-spotlight__light">
-        <div className="evervault-spotlight__texture">{texture}</div>
+        <div ref={textureRef} className="evervault-spotlight__texture" />
       </div>
     </div>
   );
