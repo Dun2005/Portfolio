@@ -6,7 +6,7 @@ import { GitHub, LinkedIn, Mail, MapPin } from "@/components/icons";
 
 export default function Home() {
   return (
-    <div className="home-hero container flex flex-col items-center justify-center py-8 sm:py-12">
+    <div className="home-hero flex w-full flex-col items-center justify-center px-4 py-8 sm:px-6 sm:py-12">
       <EvervaultSpotlight />
       <div className="flex flex-col items-center justify-center text-center">
         <Reveal variant="blur" duration={800}>

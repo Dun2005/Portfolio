@@ -47,7 +47,9 @@ export function EvervaultSpotlight() {
       mouseY.set(y);
       const now = performance.now();
       if (now - lastTextureTime >= 35) {
-        setRandomString(generateRandomString(4000));
+        const columns = Math.ceil(bounds.width / 6);
+        const rows = Math.ceil(bounds.height / 16);
+        setRandomString(generateRandomString(columns * rows));
         lastTextureTime = now;
       }
       setVisible(true);
@@ -89,7 +91,7 @@ export function EvervaultSpotlight() {
   return (
     <div
       ref={fieldRef}
-      className="evervault-spotlight group/evervault pointer-events-none absolute inset-0 -z-10 m-auto h-[min(100%,29rem)] w-[min(100%,52rem)] overflow-hidden rounded-3xl motion-reduce:hidden"
+      className="evervault-spotlight group/evervault pointer-events-none absolute inset-0 -z-10 overflow-hidden motion-reduce:hidden"
       data-visible={visible}
       aria-hidden="true"
     >
