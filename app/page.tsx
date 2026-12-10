@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { HeroGridSpotlight } from "@/components/hero-grid-spotlight";
 import { projects, site } from "@/lib/site";
 import { ProjectCard } from "@/components/project-card";
 import { Reveal } from "@/components/reveal";
@@ -8,6 +9,7 @@ export default function Home() {
   return (
     <>
       <div className="home-hero container flex min-h-[65svh] flex-col items-center justify-center py-16">
+        <HeroGridSpotlight />
         <div className="flex flex-col items-center justify-center text-center">
           <Reveal variant="blur" duration={800}>
             <h1 className="bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text px-4 pb-2 text-4xl font-bold tracking-tighter text-transparent sm:text-5xl md:text-6xl lg:text-7xl 2xl:text-8xl">
